@@ -1,0 +1,846 @@
+1. CUSTOMER USER FLOW
+1.1 Registration & Onboarding Flow
+Entry Point: Landing page → "Sign Up" button
+
+Action Steps:
+
+User clicks "Sign Up" button
+User fills registration form (email, password, confirm password)
+User accepts terms and conditions
+System validates form data
+User receives verification email
+User clicks verification link
+User redirected to complete profile
+User uploads ID documents
+System processes verification
+User completes profile setup
+Decision Points:
+
+If email exists in system → "Email already registered" error
+If password doesn't meet requirements → "Password too weak" error
+If verification email not received → "Resend verification" option
+If ID verification fails → "Upload different documents" option
+System Responses:
+
+Form validation messages
+Verification email sent notification
+Profile completion progress indicator
+Verification status updates
+Edge Cases:
+
+Email service downtime → Manual verification option
+ID document upload failure → Alternative verification methods
+Session timeout during registration → Save progress, prompt to resume
+Exit Point: Dashboard with "Profile verification in progress" status
+
+1.2 Vehicle Discovery & Selection Flow
+Entry Point: Dashboard → "Browse Vehicles" or direct navigation to Vehicle Listing page
+
+Action Steps:
+
+User views vehicle listing with filters
+User applies search filters (location, dates, vehicle type)
+System displays filtered results
+User clicks on vehicle of interest
+User views vehicle details page
+User checks availability calendar
+User reviews vehicle verification status
+User reviews owner ratings and reviews
+User selects dates and options
+User clicks "Add to Cart" or "Book Now"
+Decision Points:
+
+If no vehicles match criteria → "Adjust your filters" suggestion
+If vehicle unavailable for selected dates → "View available alternatives"
+If user not verified → "Complete verification first" prompt
+If cart has items → "View cart" or "Replace cart items" options
+System Responses:
+
+Real-time availability updates
+Filtered search results
+Vehicle comparison options
+Trust indicators (verification badges, insurance status)
+Edge Cases:
+
+No search results → Recommendations for similar vehicles
+Slow loading results → Loading skeleton states
+Vehicle details loading error → Retry option
+Exit Point: Cart page or direct booking flow
+
+1.3 Booking & Payment Flow
+Entry Point: Cart page or "Book Now" from vehicle details
+
+Action Steps:
+
+User reviews booking details
+User selects additional options (chauffeur, insurance)
+System calculates total cost
+User confirms booking details
+User selects payment method (MOMO)
+User initiates payment
+System redirects to MOMO payment gateway
+User completes payment
+System receives payment confirmation
+System creates booking record
+System sends booking confirmation
+User redirected to booking confirmation page
+Decision Points:
+
+If payment fails → "Retry payment" or "Try different method" options
+If vehicle becomes unavailable → "Select alternative vehicle" option
+If user has incomplete verification → "Complete verification before booking" prompt
+If booking requires owner approval → "Awaiting confirmation" status
+System Responses:
+
+Real-time cost calculation
+Payment status updates
+Booking confirmation notifications
+Escrow status confirmation
+Edge Cases:
+
+Payment gateway timeout → Retry payment with reference
+Insufficient funds → "Payment failed" with reason
+Network interruption during payment → Verify payment status
+Exit Point: Booking confirmation page with status
+
+1.4 Booking Management & Experience Flow
+Entry Point: Dashboard → "My Bookings"
+
+Action Steps:
+
+User views active/upcoming bookings
+User selects specific booking
+User views booking details
+User communicates with owner via messaging
+User receives vehicle pickup instructions
+User confirms vehicle pickup
+System updates booking status to "Active"
+User uses vehicle during rental period
+User reports any issues via support
+User returns vehicle
+User confirms return condition
+User submits review and rating
+System processes final payment
+User receives receipt
+Decision Points:
+
+If vehicle condition differs from listing → Report issue option
+If rental period needs extension → Request extension option
+If dispute arises → Escalate to support option
+If review submitted → Option to update within time window
+System Responses:
+
+Booking status updates
+Messaging notifications
+GPS tracking (if enabled)
+Review submission confirmation
+Edge Cases:
+
+Vehicle breakdown during rental → Support escalation
+Return delay → Automatic late fee calculation
+Dispute on vehicle condition → Mediation process
+Exit Point: Dashboard with completed booking history
+
+2. CAR OWNER USER FLOW
+2.1 Registration & Onboarding Flow
+Entry Point: Landing page → "List Your Car" → "Sign Up as Owner"
+
+Action Steps:
+
+User selects "Owner" registration option
+User fills registration form
+User verifies email
+User completes business profile
+User uploads business documents
+System processes verification
+User receives verification approval
+User guided to add first vehicle
+Decision Points:
+
+If business verification fails → "Upload different documents" option
+If user already has customer account → "Upgrade to owner" option
+If verification takes longer → "Track verification status" option
+System Responses:
+
+Verification progress indicator
+Business profile completion checklist
+Document upload confirmation
+Edge Cases:
+
+Document upload failure → Alternative upload methods
+Verification delay → Temporary limited access
+Exit Point: Dashboard with "Add your first vehicle" prompt
+
+2.2 Vehicle Management Flow
+Entry Point: Dashboard → "My Vehicles" → "Add New Vehicle"
+
+Action Steps:
+
+User enters vehicle details (make, model, year, etc.)
+User uploads vehicle photos
+User uploads ownership documents
+User sets availability calendar
+User sets pricing (base rate, seasonal adjustments)
+User selects insurance options
+User enables instant booking (optional)
+User submits vehicle for verification
+System processes vehicle verification
+User receives verification approval
+Vehicle listed as available
+Decision Points:
+
+If VIN already exists → "Contact support" option
+If verification fails → "Upload additional documents" option
+If insurance required → "Select insurance plan" option
+If instant booking enabled → "Set booking requirements" option
+System Responses:
+
+Vehicle details validation
+Upload progress indicators
+Verification status updates
+Listing status confirmation
+Edge Cases:
+
+Photo upload failure → Retry with different format
+Verification delay → Temporary listing with "Pending verification" status
+Exit Point: Vehicle listed as available with verification badge
+
+2.3 Booking Request Management Flow
+Entry Point: Dashboard notification or "Booking Requests" page
+
+Action Steps:
+
+User views booking request details
+User reviews renter profile and verification status
+User checks vehicle availability
+User communicates with renter via messaging
+User accepts or declines request
+If accepted, system confirms booking
+User receives booking confirmation
+User prepares vehicle for pickup
+User coordinates pickup with renter
+User confirms vehicle handover
+System updates booking status
+User monitors rental period
+User coordinates return with renter
+User confirms return condition
+User submits review of renter
+System processes payment release
+Decision Points:
+
+If request conflicts with existing booking → "Suggest alternative dates" option
+If renter has low rating → "Request additional verification" option
+If vehicle condition issues arise → "Document with photos" option
+If damage reported → "Insurance claim" option
+System Responses:
+
+Booking request notifications
+Renter profile information
+Availability calendar updates
+Payment status updates
+Edge Cases:
+
+Last-minute cancellation → Cancellation policy enforcement
+Damage dispute → Escalation to support
+Late return → Automatic fee calculation
+Exit Point: Dashboard with updated booking history
+
+2.4 Analytics & Reporting Flow
+Entry Point: Dashboard → "Analytics" or "Reports"
+
+Action Steps:
+
+User views revenue dashboard
+User selects report parameters (date range, vehicles)
+User generates utilization report
+User views booking trends
+User analyzes customer feedback
+User downloads reports (PDF, CSV)
+User adjusts pricing based on insights
+User updates vehicle availability
+User sets promotional rates
+Decision Points:
+
+If low utilization → "Adjust pricing" or "Increase availability" options
+If high demand → "Increase rates" or "Add similar vehicles" options
+If negative feedback → "Improve service" or "Address specific issues" options
+System Responses:
+
+Real-time analytics data
+Interactive charts and graphs
+Downloadable reports
+Trend indicators
+Edge Cases:
+
+Report generation failure → Retry with narrower parameters
+Data discrepancy → "Contact support" option
+
+
+2. CAR OWNER USER FLOW (Continued)
+2.5 Support & Issue Resolution Flow
+Entry Point: Dashboard → "Support" or notification of issue
+
+Action Steps:
+
+User identifies issue type (payment, vehicle damage, etc.)
+User submits support ticket with details
+User uploads supporting documentation
+System assigns ticket ID and priority
+User receives confirmation with tracking info
+User communicates with support agent
+User provides additional information as requested
+System updates ticket status
+User receives resolution
+User provides feedback on support experience
+Decision Points:
+
+If urgent issue → "Priority support" option
+If documentation insufficient → "Upload additional files" option
+If resolution unsatisfactory → "Escalate to supervisor" option
+System Responses:
+
+Ticket creation confirmation
+Status update notifications
+Resolution timeline estimates
+Satisfaction survey
+Edge Cases:
+
+Support queue overload → Estimated wait time
+Complex issue requiring investigation → Temporary workaround
+Exit Point: Dashboard with resolved ticket status
+
+3. ADMIN USER FLOW
+3.1 Admin Authentication & Dashboard Access Flow
+Entry Point: Admin login page
+
+Action Steps:
+
+User enters admin credentials
+System validates credentials
+User completes 2FA if enabled
+System checks admin permissions
+User granted access to admin dashboard
+System displays admin-specific widgets
+User reviews system status overview
+User navigates to specific admin functions
+Decision Points:
+
+If credentials invalid → "Reset password" option
+If account locked → "Contact system administrator" option
+If permissions insufficient → "Access denied" with appropriate functions
+System Responses:
+
+Authentication success/failure
+Session security notifications
+Permission-based UI elements
+System health indicators
+Edge Cases:
+
+Account security breach → Forced logout and password reset
+System maintenance → Limited admin functions available
+Exit Point: Admin dashboard with system overview
+
+3.2 User Management Flow
+Entry Point: Admin Dashboard → "User Management"
+
+Action Steps:
+
+User accesses user management interface
+User searches for specific user or filters by criteria
+System displays filtered user list
+User selects specific user account
+User reviews user profile and verification status
+User updates user status (approve, suspend, verify)
+User adds notes to user account
+System updates user record
+User communicates with user if necessary
+User logs action for audit trail
+Decision Points:
+
+If verification documents unclear → "Request additional verification" option
+If user has violations → "Apply penalties" or "Suspend account" options
+If user disputes action → "Review case details" option
+System Responses:
+
+User search results
+Profile update confirmations
+Status change notifications
+Audit log entries
+Edge Cases:
+
+Bulk user actions → Batch processing with confirmation
+System error during update → Retry with error details
+Exit Point: User management interface with updated records
+
+3.3 Vehicle Verification & Management Flow
+Entry Point: Admin Dashboard → "Vehicle Management"
+
+Action Steps:
+
+User accesses vehicle verification queue
+System displays pending verifications
+User selects vehicle for review
+User reviews vehicle documentation
+User verifies vehicle details against database
+User checks inspection reports
+User approves or rejects verification
+If rejected, user specifies reasons
+System updates verification status
+System notifies owner of decision
+User logs verification action
+Decision Points:
+
+If documentation insufficient → "Request additional documents" option
+If inspection report unclear → "Request re-inspection" option
+If vehicle flagged for issues → "Request repairs before approval" option
+System Responses:
+
+Verification queue updates
+Status change notifications
+Owner communication templates
+Verification statistics
+Edge Cases:
+
+Disputed verification → Escalation to senior verifier
+System error during status update → Manual status correction
+Exit Point: Updated vehicle verification queue
+
+3.4 Payment & Revenue Management Flow
+Entry Point: Admin Dashboard → "Payment Management"
+
+Action Steps:
+
+User accesses payment overview dashboard
+User reviews transaction statistics
+User investigates flagged transactions
+User processes payment releases
+User handles refund requests
+User reviews escrow accounts
+User generates financial reports
+User reconciles payment discrepancies
+User updates payment policies if needed
+System logs all financial actions
+Decision Points:
+
+If payment dispute → "Investigate transaction details" option
+If refund requested → "Approve" or "Deny with reason" options
+If system discrepancy → "Manual reconciliation" option
+System Responses:
+
+Transaction status updates
+Financial report generation
+Dispute resolution notifications
+Audit trail entries
+Edge Cases:
+
+Payment gateway issues → Switch to backup processor
+Large transaction volume → Batch processing with confirmation
+Exit Point: Updated payment dashboard with resolved issues
+
+3.5 System Monitoring & Maintenance Flow
+Entry Point: Admin Dashboard → "System Monitoring"
+
+Action Steps:
+
+User reviews system health metrics
+User checks error logs and alerts
+User investigates performance issues
+User schedules system maintenance
+User updates system configurations
+User monitors data backups
+User reviews security alerts
+User implements security patches
+User tests system functionality
+System logs all maintenance activities
+Decision Points:
+
+If critical error detected → "Immediate response" protocol
+If performance degraded → "Scale resources" option
+If security threat identified → "Emergency lockdown" option
+System Responses:
+
+System health indicators
+Maintenance schedule updates
+Security alert notifications
+Backup status confirmations
+Edge Cases:
+
+System outage → Emergency recovery procedures
+Data corruption → Restore from backup
+Exit Point: Updated system monitoring dashboard
+
+4. CROSS-ROLE FLOWS
+4.1 Dispute Resolution Flow
+Entry Point: Support ticket escalation or admin dashboard alert
+
+Action Steps:
+
+User (customer/owner) initiates dispute
+System creates dispute record
+Admin reviews dispute details
+Admin contacts both parties for information
+System tracks all communications
+Admin makes preliminary decision
+Parties respond to decision
+Admin makes final determination
+System implements resolution
+System updates all affected records
+System notifies parties of resolution
+Decision Points:
+
+If evidence insufficient → "Request additional documentation" option
+If parties disagree → "Mediation session" option
+If resolution requires compensation → "Process payment adjustment" option
+System Responses:
+
+Dispute creation confirmation
+Status update notifications
+Resolution implementation
+Audit trail entries
+Edge Cases:
+
+Complex legal issues → Escalate to legal team
+System error during resolution → Manual correction with audit
+Exit Point: Resolved dispute with updated records
+
+5. MERMAID.JS FLOW DIAGRAMS
+mermaid
+graph TD
+    A[Customer Registration] --> B{Email Exists?}
+    B -->|No| C[Create Account]
+    B -->|Yes| D[Error: Email Already Registered]
+    C --> E[Send Verification Email]
+    E --> F{Email Verified?}
+    F -->|Yes| G[Complete Profile]
+    F -->|No| H[Resend Verification]
+    G --> I[Upload ID Documents]
+    I --> J{Documents Valid?}
+    J -->|Yes| K[Account Verified]
+    J -->|No| L[Request New Documents]
+    K --> M[Dashboard Access]
+    L --> I
+    H --> E
+    D --> A
+mermaid
+graph TD
+    A[Vehicle Search] --> B[Apply Filters]
+    B --> C[Display Results]
+    C --> D{Results Found?}
+    D -->|Yes| E[Select Vehicle]
+    D -->|No| F[Adjust Filters]
+    E --> G[View Details]
+    G --> H[Check Availability]
+    H --> I{Available?}
+    I -->|Yes| J[Select Dates]
+    I -->|No| K[Find Alternative]
+    J --> L[Add to Cart]
+    L --> M[Proceed to Booking]
+    F --> B
+    K --> G
+mermaid
+graph TD
+    A[Initiate Booking] --> B[Review Details]
+    B --> C[Select Options]
+    C --> D[Calculate Total]
+    D --> E[Confirm Booking]
+    E --> F[Select Payment Method]
+    F --> G[Process Payment]
+    G --> H{Payment Successful?}
+    H -->|Yes| I[Create Booking]
+    H -->|No| J[Payment Failed]
+    I --> K[Send Confirmation]
+    K --> L[Update Inventory]
+    L --> M[Booking Complete]
+    J --> N[Retry Payment]
+    N --> G
+mermaid
+graph TD
+    A[Owner Adds Vehicle] --> B[Enter Details]
+    B --> C[Upload Photos]
+    C --> D[Upload Documents]
+    D --> E[Set Availability]
+    E --> F[Set Pricing]
+    F --> G[Submit for Verification]
+    G --> H{Admin Review}
+    H -->|Approved| I[List Vehicle]
+   
+
+3. ADMIN USER FLOW (Continued)
+3.6 Insurance & Compliance Management Flow
+Entry Point: Admin Dashboard → "Insurance Management"
+
+Action Steps:
+
+User accesses insurance overview dashboard
+User reviews policy coverage status
+User processes insurance claims
+User verifies policy compliance
+User updates coverage tiers
+User generates compliance reports
+System tracks all insurance-related activities
+User coordinates with insurance partners
+User handles claim disputes
+System updates insurance records
+Decision Points:
+
+If claim documentation insufficient → "Request additional evidence" option
+If policy compliance issue → "Notify owner of required changes" option
+If claim dispute → "Investigate further" option
+System Responses:
+
+Claim status updates
+Compliance notifications
+Policy change confirmations
+Claim resolution notifications
+Edge Cases:
+
+Insurance partner system downtime → Manual claim processing
+Complex claim investigation → Extended processing time
+Exit Point: Updated insurance management dashboard
+
+3.7 Support Management Flow
+Entry Point: Admin Dashboard → "Support Management"
+
+Action Steps:
+
+User accesses support ticket queue
+User prioritizes tickets by urgency
+User assigns tickets to support agents
+User monitors resolution times
+User escalates complex issues
+User reviews support quality metrics
+User generates support performance reports
+User updates support procedures
+System tracks all support activities
+User communicates with users as needed
+Decision Points:
+
+If ticket requires specialized knowledge → "Assign to specialist" option
+If resolution time exceeded → "Escalate priority" option
+If user dissatisfied with resolution → "Review case" option
+System Responses:
+
+Ticket assignment confirmations
+Priority change notifications
+Resolution status updates
+Performance metric displays
+Edge Cases:
+
+Support queue overload → Temporary additional resources
+System issue causing tickets → Bulk response template
+Exit Point: Updated support management dashboard
+
+4. CROSS-ROLE FLOWS (Continued)
+4.2 Verification System Flow
+Entry Point: User profile completion or admin verification queue
+
+Action Steps:
+
+User submits verification documents
+System validates document format
+System extracts data from documents
+System cross-references with external databases
+Admin reviews verification results
+Admin approves or rejects verification
+System updates verification status
+System notifies user of decision
+If rejected, user can appeal
+System tracks all verification activities
+Decision Points:
+
+If document quality insufficient → "Request new documents" option
+If data discrepancy found → "Request clarification" option
+If verification fails → "Allow appeal" option
+System Responses:
+
+Document upload confirmations
+Verification status updates
+Approval/rejection notifications
+Appeal status updates
+Edge Cases:
+
+Third-party verification service downtime → Manual verification
+Complex verification case → Extended review process
+Exit Point: Updated verification status in user profile
+
+4.3 Review & Rating System Flow
+Entry Point: Booking completion or user profile
+
+Action Steps:
+
+User receives prompt to leave review
+User accesses review interface
+User selects rating scores
+User writes review comments
+User submits review
+System validates review content
+System publishes review
+System updates overall ratings
+System notifies reviewed party
+Reviewed party can respond to review
+Decision Points:
+
+If review content violates policy → "Request edit" option
+If review disputed → "Investigate" option
+If fake review suspected → "Remove and investigate" option
+System Responses:
+
+Review submission confirmation
+Rating update notifications
+Review publication confirmations
+Response posting confirmations
+Edge Cases:
+
+Review system abuse → Temporary account suspension
+Technical error during submission → Retry with saved content
+Exit Point: Published review with updated ratings
+
+4.4 GPS Tracking & Geofence Flow
+Entry Point: Vehicle rental activation or admin monitoring
+
+Action Steps:
+
+System activates GPS tracking at rental start
+System establishes geofence boundaries
+System monitors vehicle location
+System logs location data
+System alerts for geofence violations
+Admin reviews violation alerts
+Admin contacts user if necessary
+System deactivates tracking at rental end
+System generates location history report
+System maintains location data retention policy
+Decision Points:
+
+If GPS signal lost → "Notify user of tracking issue" option
+If geofence violation → "Contact user" option
+If repeated violations → "Terminate rental" option
+System Responses:
+
+Tracking activation confirmations
+Geofence violation alerts
+Location history reports
+Tracking deactivation confirmations
+Edge Cases:
+
+GPS system failure → Manual check-in procedures
+Privacy concerns → Adjust tracking parameters
+Exit Point: Complete location history report
+
+5. MERMAID.JS FLOW DIAGRAMS (Continued)
+mermaid
+graph TD
+    A[Owner Vehicle Submission] --> B[Document Upload]
+    B --> C{Admin Review}
+    C -->|Approved| D[List Vehicle]
+    C -->|Rejected| E[Request Changes]
+    D --> F[Vehicle Active]
+    E --> G[Owner Resubmits]
+    G --> B
+mermaid
+graph TD
+    A[Dispute Initiation] --> B[Create Dispute Record]
+    B --> C[Admin Review]
+    C --> D[Request Information]
+    D --> E{Information Received?}
+    E -->|Yes| F[Make Decision]
+    E -->|No| G[Follow Up]
+    F --> H{Parties Agree?}
+    H -->|Yes| I[Implement Resolution]
+    H -->|No| J[Mediation]
+    I --> K[Close Dispute]
+    J --> F
+    G --> E
+mermaid
+graph TD
+    A[Verification Request] --> B[Document Upload]
+    B --> C[System Validation]
+    C --> D{Data Valid?}
+    D -->|Yes| E[Admin Review]
+    D -->|No| F[Request New Documents]
+    E --> G{Approved?}
+    G -->|Yes| H[Verify Account]
+    G -->|No| I[Reject with Reason]
+    H --> J[Notify User]
+    I --> J
+    F --> B
+mermaid
+graph TD
+    A[Review Submission] --> B[Content Validation]
+    B --> C{Content Valid?}
+    C -->|Yes| D[Publish Review]
+    C -->|No| E[Request Edit]
+    D --> F[Update Ratings]
+    F --> G[Notify Reviewed Party]
+    G --> H[Allow Response]
+    E --> I[User Edits]
+    I --> B
+6. EDGE CASES & ERROR HANDLING FLOWS
+6.1 System Downtime Recovery Flow
+Entry Point: System error detection or user report
+
+Action Steps:
+
+System detects service disruption
+System initiates recovery protocols
+Admin receives alert
+System attempts automatic recovery
+If unsuccessful, admin intervenes
+System logs all recovery actions
+System verifies functionality
+System resumes normal operations
+System notifies users of restoration
+System reviews incident for prevention
+Decision Points:
+
+If automatic recovery fails → "Manual intervention" option
+If data corruption detected → "Restore from backup" option
+If extended outage → "Activate backup systems" option
+System Responses:
+
+Recovery status updates
+Functionality test results
+User notification messages
+Incident report generation
+Edge Cases:
+
+Complete system failure → Activate disaster recovery plan
+Data loss during recovery -> Restore from most recent backup
+Exit Point: Fully restored system with incident report
+
+6.2 Security Breach Response Flow
+Entry Point: Security alert detection or user report
+
+Action Steps:
+
+System detects suspicious activity
+System initiates security protocols
+Admin receives immediate alert
+System isolates affected systems
+Admin investigates breach scope
+System identifies compromised accounts
+System resets affected credentials
+System patches vulnerability
+System notifies affected users
+System implements additional safeguards
+Decision Points:
+
+If breach scope extensive → "Full system lockdown" option
+If user data compromised → "Notify users of risk" option
+If vulnerability widespread → "Emergency patch deployment" option
+System Responses:
+
+Security alert notifications
+Account reset confirmations
+Breach containment status
+User security notifications
+Edge Cases:
+
+Ongoing breach → Activate emergency response team
+Sophisticated attack → Engage external security experts
+Exit Point: Secured system with updated protections
+
+7. CONCLUSION
+This comprehensive user flow analysis covers all major interactions within the SMART RENTAL platform, focusing on building trust through verification systems, transparent processes, and robust support mechanisms. The flows address the three pillars of trust (Reviews/Rating, Insurance/Legal backing, Verification System) and provide detailed decision points, system responses, and edge case handling for each user role.
+
+The Mermaid.js diagrams provide visual

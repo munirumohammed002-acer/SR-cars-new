@@ -1,0 +1,56 @@
+CHAPTER FOUR
+SYSTEM IMPLEMENTATION, TESTING AND DISCUSSION
+4.1 Introduction
+Brief introduction to the chapter.
+4.2 System Implementation
+Explain how the proposed system was developed.
+This may include:
+• coding of modules,
+• database implementation,
+• interface implementation,
+• integration of components,
+• deployment setup.
+4.3 Description of Major Modules
+Present the major parts of the system and what each one does.
+• login module,
+• user management module,
+• record management module,
+• reporting module,
+• settings module,
+• notification module.
+4.4 User Interface Presentation
+Present screenshots and explanations of important interfaces.
+• login page,
+• dashboard,
+• data entry form,
+• report page,
+• admin panel,
+• mobile screens.
+4.5 System Testing
+Explain how the system was tested.
+Possible testing types:
+• unit testing,
+• integration testing,
+• system testing,
+• user acceptance testing,
+• performance testing.
+4.6 Test Results
+Present the outcomes of testing.
+A test table may contain:
+• test case,
+• expected result,
+• actual result,
+• status.
+
+4.7 Discussion of Results
+Discuss how well the implemented system achieved the objectives.
+Possible discussion points:
+• effectiveness,
+• speed,
+• usability,
+• accuracy,
+• reliability,
+• user satisfaction,
+• limitations observed.
+4.8 Summary of Chapter
+Summarize the implementation and testing outcomes.

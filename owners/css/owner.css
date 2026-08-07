@@ -1,0 +1,86 @@
+/* Smart Rental Owner Portal - Shared Styles */
+
+/* Toast Notifications */
+.owner-toast {
+    animation: toastIn 300ms ease-out;
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Custom Scrollbar */
+.owner-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.owner-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.owner-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 8px;
+}
+
+.owner-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Form Validation States */
+.owner-field-error {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;
+}
+
+.owner-field-success {
+    border-color: #16a34a !important;
+}
+
+/* Loading States */
+.owner-loading-overlay {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.owner-loading-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Mobile Optimizations */
+@media (max-width: 640px) {
+    .owner-mobile-stack {
+        flex-direction: column;
+    }
+    
+    .owner-mobile-full {
+        width: 100%;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .owner-no-print {
+        display: none !important;
+    }
+    
+    body {
+        background: white;
+        color: black;
+    }
+}

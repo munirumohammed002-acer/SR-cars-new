@@ -1,0 +1,170 @@
+CHAPTER FOUR
+SYSTEM IMPLEMENTATION, TESTING AND DISCUSSION
+
+4.1 Introduction
+
+This chapter presents the implementation of the Smart Rental system based on the project files and source code available in the workspace. The system was developed as a web-based rental management platform that supports different users, including customers, owners, administrators, and support functions. The implementation was not limited to a single page or module; instead, it was built as a complete application with separate interfaces for user registration, vehicle browsing, booking, dashboards, verification, payment-related operations, and administrative oversight. The purpose of this chapter is therefore to explain how the system was implemented, describe the major modules that were developed, present the user interfaces that were created, and discuss the testing and results that were carried out during development.
+
+The implementation reflects the structure of the project folder, where the application is organized into directories such as admin, customer, owners, includes, config, migrations, and uploads. This organization shows that the system was developed in a modular manner, where common functions such as database access, security handling, asset loading, and notification logic are separated from the main page logic. This modular structure makes the system easier to understand, maintain, and expand in the future.
+
+4.2 System Implementation
+
+4.2.1 Development Environment and Platform Setup
+
+The system was implemented as a PHP-based web application running in a Windows XAMPP environment. The project root is located in the local web server directory, which is the folder c:\xampp\htdocs\SR-cars-new. In this environment, the application is served through Apache, while the database layer is supported by MySQL/MariaDB through XAMPP. The backend logic is built mainly in PHP, and the database connection is handled through a dedicated PHP file named db.php. This file establishes a PDO connection to the database using configuration values loaded from the config directory.
+
+The configuration structure in the project also shows that the application is designed to use environment variables for database settings and other service integrations. The config/app.php file contains database configuration values such as host, port, database name, user, password, and charset. This approach makes the system more flexible and suitable for different local or production environments. The application also includes a composer.json file, which shows that PHP dependencies are managed through Composer. From the available project files, the dependencies include PHPMailer and QR code support libraries, which indicate that the system was designed to support email delivery and QR-based actions in the rental workflow.
+
+4.2.2 Database Implementation
+
+The database layer is a core part of the system and is built around a relational MySQL structure. The project includes several migration files under the migrations folder, which indicates that the database was developed gradually and structured in a way that supports the growth of the system. These migration files show that tables were added for bookings, messages, insurance, GPS telemetry, owner withdrawals, password resets, seasonal pricing, newsletter functionality, and other operational features. This confirms that the system was not implemented as a simple static website but as a data-driven platform with persistent storage for users, vehicles, transactions, support tickets, and rental-related records.
+
+The database implementation is also reflected in the PHP code, where prepared statements are used for query execution. The system uses PDO-based data access and includes security-related logic for session handling, token verification, and safe database operations. This is important because the project includes many modules that deal with sensitive information such as user accounts, verification data, payment status, and booking records. The use of prepared statements and structured database access indicates that security and data integrity were considered during implementation.
+
+4.2.3 User Interface Implementation
+
+The front end of the system was implemented using PHP pages combined with HTML and Tailwind CSS. The interface is designed to be visually organized and responsive, with layout classes used for different screen sizes. The project files show that the user interfaces are built to support both desktop and mobile use. For example, pages such as the customer dashboard, owner dashboard, admin dashboard, booking interfaces, and vehicle management pages use responsive layout classes and modern styling techniques.
+
+The system contains multiple interfaces that are clearly separated by user role. The customer area includes pages for browsing vehicles, booking, checking dashboard status, viewing active rentals, and managing support or notifications. The owner area provides pages for fleet management, booking requests, earnings, reviews, profile management, and availability scheduling. The admin area includes a control dashboard for monitoring users, vehicles, disputes, revenue, and verification tasks. These interfaces show that the system was implemented with role-based navigation and a clear distinction between user experiences.
+
+4.2.4 Security and Access Control Implementation
+
+Security is an important part of the implementation. The project includes a dedicated security module in the includes/security.php file. This file contains functions for starting a session securely, generating CSRF tokens, verifying CSRF tokens, regenerating session identifiers, loading user profile records, and enforcing profile completion requirements. The presence of these functions shows that authentication and request validation were built into the system rather than left as simple page-level checks.
+
+The implementation also includes session-based guards for different parts of the application. In the customer and owner areas, the pages check whether the relevant user session exists before allowing access to protected functions. In the admin area, there is also an admin guard that ensures that only authorized users can access administrative pages. In addition, the system includes role-specific validation to ensure that users do not access pages that are meant for other categories of users. This supports the system’s overall security structure and helps protect user data and admin operations.
+
+4.2.5 Integration of Major Functionalities
+
+The system was implemented as an integrated platform rather than as isolated pages. The major parts of the application are connected through shared database tables and common session data. For example, the customer dashboard uses data from bookings, users, vehicles, and reviews. The owner dashboard uses vehicle records, booking information, GPS telemetry, verification data, and earnings records. The admin dashboard aggregates counts related to users, vehicles, disputes, bookings, and revenue. These integrated operations show that the system was designed to work as a complete rental ecosystem.
+
+In addition, the project contains modules for support, notifications, and verification. The system supports support ticket submission, owner and customer profile completion, email verification, identity verification workflows, and payment-related status updates. These elements are connected with the booking flow and the user dashboards, which shows that the implementation is not limited to basic CRUD operations but includes workflow-oriented functionality that supports real rental operations.
+
+4.3 Description of Major Modules
+
+4.3.1 Authentication and User Management Module
+
+One of the major modules of the system is the authentication and user management module. This module supports account registration, login, password reset, and session management. The codebase shows that users are stored in the Users table and that profile information is linked through the User_Profiles table. The system also supports account status handling, role-based access, and verification data for users. In the project files, password hashing and password verification are used, which indicates that secure handling of credentials was included in the implementation.
+
+The authentication module also supports separate flows for customers and owners. Customers can register and log in to access the customer portal, while owners can register and verify their accounts before using the owner portal. The project also includes a password reset feature, which shows that account recovery was considered. The module is important because it controls access to the rest of the system and ensures that only valid users can perform actions such as browsing vehicles, making bookings, or managing fleets.
+
+4.3.2 Vehicle Management Module
+
+The vehicle management module is another major component of the system. It allows vehicles to be recorded, managed, and viewed through the application. The code and database structure show that each vehicle includes details such as make, model, year, availability status, base rate, fuel type, and ownership information. The owner portal contains vehicle-related pages where owners can add, review, and manage vehicles. The admin system also includes vehicle-related management screens that allow administration of fleet records and verification status.
+
+This module is closely connected to the verification process. The project includes files and database logic related to vehicle verification, maintenance history, validation photos, and ownership documents. These components show that the vehicle module is not limited to simple listing; it also supports trust-building and approval processes. In practical terms, this means the system can manage the operational side of a car rental business, including the registration of vehicles and the monitoring of their readiness for use.
+
+4.3.3 Booking and Reservation Module
+
+The booking and reservation module is central to the system because it supports the rental process from start to finish. The project includes customer pages that allow users to browse available vehicles and submit booking requests. The booking records are stored in the database and linked to vehicles, users, and transactions. The owner dashboard also includes booking-related views for accepting, reviewing, and updating booking requests.
+
+The implementation of this module includes features such as booking status management, active rental tracking, and return-related actions. The customer dashboard includes an active rental section that displays the current booking and provides access to actions such as viewing handover information, initiating a return, or messaging the owner. The owner side includes booking actions that allow the owner to accept or reject a request and update the rental status based on the booking flow. This shows that the booking module was implemented as a workflow with several stages rather than just a one-step form submission.
+
+4.3.4 Payment and Financial Management Module
+
+The project also includes a financial management module that supports transaction handling and payment-related status tracking. This is visible through the presence of transaction handling and payment status values such as Paid and Escrow in the project files. The owner dashboard and related pages include revenue summaries, payout-related views, and monitoring of pending settlement amounts. The project also includes logic for owner withdrawals, which shows that the system was designed to support business-related financial operations.
+
+Although the project does not show a fully integrated external payment gateway in the code files reviewed, the implementation clearly includes internal transaction records and financial status tracking. The system appears to support accounting-related functions at the platform level, especially for rental settlements and owner earnings. This makes the financial module an important part of the rental ecosystem, even though the payment flow may still be partially placeholder-based in the current implementation.
+
+4.3.5 Notification, Support, and Communication Module
+
+Communication features are also built into the system. The project includes support ticket handling, notification dispatch logic, and message-related functionality for bookings. The owner and customer portals contain pages for support requests and notifications, which shows that the application recognizes the need for communication between users and system administrators. The system also uses notification dispatch logic in the includes/notification-dispatch.php file, which suggests that messages are managed in a structured way rather than being handled manually.
+
+This module is important because rental businesses rely not only on vehicle availability but also on clear communication during the booking process. The system supports support inquiries, issue reporting, booking updates, and user communication flows, especially in areas where disputes or operational issues may occur.
+
+4.3.6 GPS and Telemetry Module
+
+The system also includes GPS and telemetry support, especially in the owner dashboard. The owner dashboard contains a section for live fleet telemetry, including GPS latitude and longitude values, geofence status, and route history data. The project also includes a dedicated GPS telemetry file and associated database logic, which shows that the system was designed to support vehicle location tracking. This is especially relevant for rental operations because it allows the owner to monitor the location of vehicles during active rentals.
+
+The presence of this module indicates that the platform is more advanced than a basic booking portal. It demonstrates an operational focus on fleet monitoring, asset tracking, and remote management of vehicles. While the available files show the structure and logic for this functionality, the chapter should note that GPS-related features are present as part of the implementation rather than as a fully visualized live system in the provided materials.
+
+4.4 User Interface Presentation
+
+The user interface of the system is an important part of the implementation because it determines how users interact with the platform. The project contains several interface pages that reflect the major functional areas of the system. These include the landing page, customer login and registration pages, customer dashboard, owner dashboard, admin dashboard, support pages, booking pages, and vehicle management screens. The interfaces are designed to be visually clear, with navigation, summary cards, buttons, forms, and tables used across the application.
+
+4.4.1 Login and Registration Interfaces
+
+The login and registration interfaces are essential because they form the gateway into the system. The project includes distinct login pages for customers and owners, and the registration process is designed to create user accounts that can later be used by the relevant portal. These interfaces are visible in the system structure and are part of the core user experience. The login page is a key area where users are authenticated and redirected to the correct dashboard depending on their role.
+
+[SCREENSHOT PLACEHOLDER: Insert screenshot of the customer or owner login page here]
+
+4.4.2 Customer Dashboard Interface
+
+The customer dashboard is one of the most important interfaces in the system. It provides a user-centered view of the account, showing a welcome section, booking summary, active rental information, trust status, and access to actions such as browsing vehicles or initiating a return. The interface uses a modern card-based layout and organizes information in a way that is easy for a customer to follow. The dashboard also contains a section for active rental tracking and GPS data when a rental is currently in progress.
+
+[SCREENSHOT PLACEHOLDER: Insert screenshot of the customer dashboard interface here]
+
+4.4.3 Owner Dashboard Interface
+
+The owner dashboard presents a different but related view of the system. It provides a control-style interface for fleet owners, showing operational metrics such as active rentals, revenue, pending requests, and verification status. It also includes a GPS telemetry section for fleet monitoring and a section for recent booking requests. This interface reflects the business and operational focus of the owner portal.
+
+[SCREENSHOT PLACEHOLDER: Insert screenshot of the owner dashboard interface here]
+
+4.4.4 Admin Dashboard Interface
+
+The admin dashboard is designed for system oversight. It includes summary cards for pending users, pending vehicles, active disputes, active bookings, escrow totals, and revenue trends. It also provides a high-level overview of system activity and allows administrators to review and manage the platform’s core resources. The interface shows that the admin side of the system is built to support monitoring, review, and operational control.
+
+[SCREENSHOT PLACEHOLDER: Insert screenshot of the admin dashboard interface here]
+
+4.4.5 Booking and Vehicle Pages
+
+The booking and vehicle pages are also important interfaces in the system. These pages present vehicle information, pricing, booking details, and status-related information. The interface design supports the process of moving from browsing to reservation and, later, to booking completion. The visual structure of these pages is consistent with the wider application style and reinforces the overall user experience.
+
+[SCREENSHOT PLACEHOLDER: Insert screenshot of the booking or vehicle listing page here]
+
+4.5 System Testing
+
+4.5.1 Testing Approach
+
+The system was tested using a combination of functional validation and scenario-based checks. Based on the project materials and testing notes available in the workspace, the testing process covered the major user actions within the system. The purpose of the testing was to confirm that core functions such as registration, login, profile handling, booking submission, vehicle management, and access control worked correctly. The testing also checked whether the system rejected invalid input and whether unauthorized access was prevented.
+
+The testing was therefore focused on both correctness and security. This is appropriate for the system because it handles user accounts, bookings, and financial information. The testing activities were designed to confirm that the system responded correctly under both valid and invalid conditions.
+
+4.5.2 Test Cases and Validation Process
+
+The testing notes in the project materials provide a clear list of test cases that were used to evaluate the system. These test cases covered registration, login, access control, vehicle addition, booking validation, profile updates, file upload validation, mobile responsiveness, cancellation, and SQL injection attempts. Each test case was evaluated based on an expected outcome and an actual outcome, and the status for each test was recorded as either pass or fail.
+
+The results indicate that the implementation performed well in the tested scenarios. The tested functions were able to create accounts, prevent duplicate registrations, allow successful login, block invalid login attempts, restrict unauthorized access, validate booking dates, reject unsupported images, and maintain responsive layout behavior on mobile screens. The testing also confirmed that security protections such as parameterized queries were active and effective.
+
+4.6 Test Results
+
+The test results show that the implemented system performed as expected for the main functional scenarios that were tested. The results demonstrate that the core modules were operational and that the system could handle common user actions without breaking. In general, the test results were positive, with the majority of the test cases recorded as pass.
+
+[TABLE PLACEHOLDER: Insert system testing results table here]
+
+From the available testing notes, the following outcomes were recorded:
+
+- Registration with valid data was successful and redirected the user correctly.
+- Duplicate registration attempts were prevented through validation.
+- Correct login credentials produced a valid session and access to the dashboard.
+- Incorrect login attempts were blocked with an error response.
+- Unauthenticated users were redirected away from protected dashboard pages.
+- Vehicle addition was successful when complete and valid data was provided.
+- Invalid booking dates were rejected through server-side validation.
+- Reservation attempts for unavailable vehicles were blocked.
+- Invalid profile submissions were rejected.
+- Missing required booking fields triggered validation errors.
+- Admin access enforcement worked correctly.
+- Unsupported image upload types were rejected.
+- Responsive layout behavior was observed on mobile viewports.
+- Reservation cancellations updated booking status correctly.
+- SQL injection attempts were blocked by parameterized database queries.
+
+These results are important because they show that the application is functionally stable for the main user journeys that were tested. They also indicate that the implementation has a solid foundation in terms of validation, access control, and secure database interaction.
+
+4.7 Discussion of Results
+
+The discussion of the results shows that the system successfully implemented the intended rental platform features based on the project evidence. The implementation achieved the main objectives of providing a web-based system that allows users to register, log in, manage their accounts, browse vehicles, make bookings, and access role-based dashboards. The presence of separate customer, owner, and admin portals demonstrates that the project was designed to serve multiple user groups within a single platform.
+
+The implementation also shows strong evidence of practical system design. The use of modular PHP files, organized directories, secure session handling, and database-driven operations indicates that the system was developed with maintainability and functional completeness in mind. The inclusion of booking, vehicle verification, GPS telemetry, support, and revenue-related functions also reflects an effort to move beyond a simple demonstration system and present a more realistic rental management application.
+
+However, the implementation also has some limitations that are important to note. The project materials indicate that there is no fully integrated external payment gateway in the current codebase, and the checkout or payment flow appears to be partly placeholder-based. In addition, the system is built around server-rendered pages and form submissions rather than a fully API-driven or highly asynchronous architecture. This may limit scalability and flexibility for larger future deployments. There is also evidence that some functions, such as file handling and telemetry monitoring, may need further refinement if the system grows to support a larger number of users or vehicles.
+
+Despite these limitations, the overall results are promising. The system demonstrates that the key business processes of a car rental platform were implemented in a structured and organized way. It provides a functioning foundation for customer interaction, vehicle management, owner operations, and admin oversight. In academic terms, this means that the project was successful in transforming the proposed idea into a working web-based system with clear modules and practical functionality.
+
+4.8 Summary of Chapter
+
+This chapter has presented the implementation, major modules, user interfaces, testing approach, and test results of the Smart Rental system. The implementation was carried out in a PHP-based environment using MySQL, structured folders, responsive web interfaces, secure session handling, and modular PHP logic. The main modules developed in the system include authentication and user management, vehicle management, booking and reservation, payment and financial tracking, support and notification handling, and GPS telemetry monitoring.
+
+The user interfaces developed for customers, owners, and administrators show that the system was designed to deliver a complete experience for different users. The testing results also indicate that the core functions of the system worked correctly in the tested scenarios, especially in account creation, login, booking validation, access control, and response to invalid input. Although some limitations remain, particularly around external payment integration and scalability, the system provides a strong foundation for a practical car rental management application.
+
+Overall, the chapter has shown that the project moved from system design into actual implementation and that the resulting application is functional, structured, and suitable for further development in future work.

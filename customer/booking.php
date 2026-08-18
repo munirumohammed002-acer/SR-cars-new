@@ -250,24 +250,40 @@ $customerInitials = strtoupper(substr(trim($customerName), 0, 2));
     </footer>
 
     <script>
+    // Wait for the HTML to fully load before running the script
+    document.addEventListener('DOMContentLoaded', function() {
         const pickupDate = document.querySelector('input[name="start_date"]');
         const returnDate = document.querySelector('input[name="end_date"]');
-        function validateDates() {
-            if (!pickupDate || !returnDate) return true;
+
+        // Exit safely if the inputs don't exist on this page
+        if (!pickupDate || !returnDate) return;
+
+        // Helper function to reliably get today's date in YYYY-MM-DD format based on local time
+        function getTodayString() {
             const today = new Date();
-            today.setHours(0,0,0,0);
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
 
-            const pickup = new Date(pickupDate.value);
-            const returning = new Date(returnDate.value);
+        // Prevent users from even selecting past dates in the calendar UI
+        pickupDate.min = getTodayString();
 
-            if (pickupDate.value && pickup < today) {
+        function validateDates() {
+            const pickupVal = pickupDate.value;
+            const returnVal = returnDate.value;
+            const todayStr = getTodayString();
+
+            // String comparison safely evaluates "2026-08-14" < "2026-08-15" without timezone bugs
+            if (pickupVal && pickupVal < todayStr) {
                 if (window.CustUI && typeof window.CustUI.showToast === 'function') {
                     window.CustUI.showToast('error', 'Pickup date cannot be in the past');
                 }
                 return false;
             }
 
-            if (pickupDate.value && returnDate.value && returning <= pickup) {
+            if (pickupVal && returnVal && returnVal <= pickupVal) {
                 if (window.CustUI && typeof window.CustUI.showToast === 'function') {
                     window.CustUI.showToast('error', 'Return date must be after pickup date');
                 }
@@ -277,22 +293,22 @@ $customerInitials = strtoupper(substr(trim($customerName), 0, 2));
             return true;
         }
 
-        if (pickupDate) {
-            pickupDate.addEventListener('change', function() {
-                if (returnDate) {
-                    returnDate.min = this.value;
-                    if (returnDate.value && returnDate.value <= this.value) {
-                        returnDate.value = '';
-                    }
+        pickupDate.addEventListener('change', function() {
+            if (this.value) {
+                // Restrict the return date calendar to dates on or after the pickup date
+                returnDate.min = this.value;
+                
+                // If they already chose a return date and it's now invalid, clear it
+                if (returnDate.value && returnDate.value <= this.value) {
+                    returnDate.value = ''; 
                 }
-                validateDates();
-            });
-        }
+            }
+            validateDates();
+        });
 
-        if (returnDate) {
-            returnDate.addEventListener('change', validateDates);
-        }
-    </script>
+        returnDate.addEventListener('change', validateDates);
+    });
+</script>
     <script src="./js/cust-ui.js"></script>
 </body>
 </html>

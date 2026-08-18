@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <h1>Smart<span>Rental</span></h1>
         </div>
         <nav class="hidden md:flex items-center gap-8 font-bold text-sm">
-            <a href="browse.php" class="<?php echo headerLinkClass('browse.php', $currentPage); ?>">Browse</a>
+            <a href="browse.php" class="<?php echo headerLinkClass('browse.php', $currentPage); ?>">Fleet</a>
             <?php if ($userId): ?>
                 <a href="dashboard.php" class="<?php echo headerLinkClass('dashboard.php', $currentPage); ?>">Dashboard</a>
                 <a href="rentals.php" class="<?php echo headerLinkClass('rentals.php', $currentPage); ?>">My Rentals</a>

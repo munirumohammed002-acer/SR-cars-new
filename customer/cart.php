@@ -214,7 +214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             ]);
                             $conflict = (int) ($availabilityCheck->fetchColumn() ?? 0);
 
-                            if (isVehicleBookingConflict($pdo, $vehicleId, $normalizedStartDate, $normalizedEndDate, getBookingBufferHours($pdo))) {
+                            if ($conflict > 0) {
                                 $message = 'The selected vehicle is unavailable for the chosen dates. Please select a different period.';
                                 $errors[] = $message;
                                 if ($isAjax) {
@@ -253,15 +253,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     error_log('Cart insertion failed: ' . $e->getMessage());
                     $errors[] = 'Unable to add booking to cart. Please try again later.';
                 } catch (Throwable $e) {
-                    error_log('Cart validation failed: ' . $e->getMessage());
-                    $errors[] = 'Unable to validate booking dates. Please try again later.';
-                    if (!empty($isAjax)) {
-                        header('Content-Type: application/json');
-                        ob_end_clean();
-                        echo json_encode(['success' => false, 'message' => 'Unable to validate booking dates. Please try again later.']);
-                        exit;
-                    }
-                }
+    // TEMPORARY DEBUGGING: Show the actual PHP error on the screen
+    $actualError = 'System Error: ' . $e->getMessage() . ' on line ' . $e->getLine();
+    error_log('Cart validation failed: ' . $e->getMessage());
+    $errors[] = $actualError; // Replaced the generic message
+    
+    if (!empty($isAjax)) {
+        header('Content-Type: application/json');
+        ob_end_clean();
+        echo json_encode(['success' => false, 'message' => $actualError]);
+        exit;
+    }
+}
             }
         }
     }

@@ -19,23 +19,20 @@ try {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+// Allow GET or POST (search is read-only). CSRF validation removed for public browse filters.
+if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'POST'], true)) {
     ob_end_clean();
     echo json_encode(['success' => false, 'message' => 'Invalid request']);
     exit;
 }
 
-$csrf = $_POST['csrf_token'] ?? null;
-if (!verifyCsrfToken($csrf, 'public-browse')) {
-    ob_end_clean();
-    echo json_encode(['success' => false, 'message' => 'Security validation failed']);
-    exit;
-}
+// NOTE: CSRF validation intentionally skipped for this read-only public endpoint.
 
-$type = trim((string)($_POST['type'] ?? 'Any Type'));
-$price = trim((string)($_POST['price'] ?? 'Any Price'));
-$gear = trim((string)($_POST['gear'] ?? ''));
-$region = trim((string)($_POST['region'] ?? 'All Regions'));
+// Read filter values from GET for shareable URLs; fallback to POST for backward compatibility.
+$type = trim((string)($_GET['type'] ?? $_POST['type'] ?? 'Any Type'));
+$price = trim((string)($_GET['price'] ?? $_POST['price'] ?? 'Any Price'));
+$gear = trim((string)($_GET['gear'] ?? $_POST['gear'] ?? ''));
+$region = trim((string)($_GET['region'] ?? $_POST['region'] ?? 'All Regions'));
 
 $where = ["status = 'Active'"];
 $params = [];

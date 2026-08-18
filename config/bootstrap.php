@@ -38,10 +38,7 @@ if (!function_exists('loadEnvironmentFile')) {
                 }
             }
 
-            if (getenv($name) === false) {
-                putenv($name . '=' . $value);
-            }
-
+            putenv($name . '=' . $value);
             $_ENV[$name] = $value;
             $_SERVER[$name] = $value;
         }

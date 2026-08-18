@@ -19,14 +19,14 @@ if (!function_exists('securityStartSession')) {
             ini_set('session.cookie_secure', '1');
         }
 
-        session_set_cookie_params([
-            'lifetime' => 0,
-            'path' => '/',
-            'domain' => $_SERVER['HTTP_HOST'] ?? '',
-            'secure' => $secure,
-            'httponly' => true,
-            'samesite' => 'Lax',
-        ]);
+        session_set_cookie_params(
+            0,
+            '/',
+            $_SERVER['HTTP_HOST'] ?? '',
+            $secure,
+            true,
+            'Lax'
+        );
 
         session_start();
     }
@@ -40,16 +40,14 @@ if (!function_exists('applySecureSessionCookieParams')) {
         }
 
         $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-        $params = [
-            'lifetime' => 0,
-            'path' => '/',
-            'domain' => $_SERVER['HTTP_HOST'] ?? '',
-            'secure' => $secure,
-            'httponly' => true,
-            'samesite' => 'Lax',
-        ];
-
-        session_set_cookie_params($params);
+        session_set_cookie_params(
+            0,
+            '/',
+            $_SERVER['HTTP_HOST'] ?? '',
+            $secure,
+            true,
+            'Lax'
+        );
     }
 }
 

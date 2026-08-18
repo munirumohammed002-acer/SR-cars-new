@@ -2,6 +2,7 @@
 session_start();
 require_once '../db.php';
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/operational-logic.php';
 
 function generateReceiptText(int $bookingId, array $booking): string
 {
@@ -67,7 +68,14 @@ if (isset($_GET['cancel_booking']) && verifyCsrfToken($_GET['csrf_token'] ?? nul
             'booking_id' => $cancelBookingId,
             'customer_id' => $userId,
         ]);
-        $_SESSION['auth_success'] = 'Booking cancelled successfully.';
+
+        // Only show success when a row was actually updated.
+        if ($cancelStmt->rowCount() > 0) {
+            $_SESSION['auth_success'] = 'Booking cancelled successfully.';
+        } else {
+            $_SESSION['auth_error'] = 'Unable to cancel booking. It may have already been processed.';
+        }
+
         header('Location: rentals.php');
         exit;
     }

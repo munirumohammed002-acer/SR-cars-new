@@ -1,14 +1,11 @@
 <?php
+
 session_start();
 require_once '../db.php';
 require_once __DIR__ . '/../includes/asset-helper.php';
 require_once __DIR__ . '/../includes/security.php';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!verifyCsrfToken($_POST['csrf_token'] ?? null, 'public-browse')) {
-        // Invalid CSRF token for public browse forms - ignore
-    }
-}
+// Search/filter form uses GET and is read-only; skip CSRF validation here.
 
 $isLoggedIn = isset($_SESSION['user_id']);
 $customerName = $_SESSION['user_name'] ?? 'Customer';
@@ -25,15 +22,96 @@ if ($isLoggedIn && empty($_SESSION['user_name'])) {
     }
 }
 
-$vehiclesStmt = $pdo->query(
-    'SELECT v.vehicle_id, v.make, v.model, v.year, v.transmission, v.fuel_type, v.base_rate, v.instant_book_enabled, v.status, v.vehicle_type
-     FROM Vehicles v
-     LEFT JOIN Vehicle_Verifications vv ON vv.vehicle_id = v.vehicle_id
-     WHERE v.status = "Active"
-       AND COALESCE(vv.verification_status, "Pending") = "Verified"
-     ORDER BY v.vehicle_id DESC'
-);
-$availableVehicles = $vehiclesStmt->fetchAll();
+// Renamed 'type' to 'vehicle_type' to prevent 500 error collisions
+$selectedType = $_GET['vehicle_type'] ?? 'Any';
+$selectedPrice = $_GET['price'] ?? 'Any';
+$selectedGear = $_GET['gear'] ?? 'Any';
+$selectedRegion = $_GET['region'] ?? 'Any';
+
+$availableVehicles = [];
+$filterError = null;
+
+if (!isset($pdo) || !$pdo instanceof PDO) {
+    error_log("Database connection not available in browse.php");
+    $filterError = true;
+} else {
+    try {
+        $hasRegionColumn = false;
+        $hasVerificationTable = false;
+
+        $tableCheckStmt = $pdo->prepare(
+            "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table"
+        );
+        $tableCheckStmt->execute(['table' => 'Vehicles']);
+        if ((int) $tableCheckStmt->fetchColumn() !== 1) {
+            throw new RuntimeException('Required database table Vehicles does not exist.');
+        }
+
+        $tableCheckStmt->execute(['table' => 'Vehicle_Verifications']);
+        $hasVerificationTable = ((int) $tableCheckStmt->fetchColumn() === 1);
+
+        try {
+            $regionColumnStmt = $pdo->prepare(
+                "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Vehicles' AND COLUMN_NAME = 'region'"
+            );
+            $regionColumnStmt->execute();
+            $hasRegionColumn = (bool) $regionColumnStmt->fetchColumn();
+        } catch (PDOException $e) {
+            $hasRegionColumn = false;
+        }
+
+        $sql = 'SELECT v.vehicle_id, v.make, v.model, v.year, v.transmission, v.fuel_type, v.base_rate, v.instant_book_enabled, v.status, v.vehicle_type'
+              . ($hasRegionColumn ? ', v.region' : ", 'All Regions' AS region")
+              . ' FROM Vehicles v';
+
+        if ($hasVerificationTable) {
+            $sql .= ' LEFT JOIN Vehicle_Verifications vv ON vv.vehicle_id = v.vehicle_id';
+        }
+
+        $sql .= ' WHERE v.status = "Active"';
+
+        if ($hasVerificationTable) {
+            $sql .= ' AND COALESCE(vv.verification_status, "Pending") = "Verified"';
+        }
+
+        $params = [];
+
+        if ($selectedType !== 'Any') {
+            $sql .= ' AND v.vehicle_type = :type';
+            $params['type'] = $selectedType;
+        }
+
+        if ($selectedPrice !== 'Any') {
+            if ($selectedPrice === 'Below 1000') {
+                $sql .= ' AND v.base_rate < 1000';
+            } elseif ($selectedPrice === '1000-2500') {
+                $sql .= ' AND v.base_rate BETWEEN 1000 AND 2500';
+            } elseif ($selectedPrice === 'Above 2500') {
+                $sql .= ' AND v.base_rate > 2500';
+            }
+        }
+
+        if ($selectedGear !== 'Any') {
+            $sql .= ' AND v.transmission = :gear';
+            $params['gear'] = $selectedGear;
+        }
+
+        if ($selectedRegion !== 'Any' && $hasRegionColumn) {
+            $sql .= ' AND v.region = :region';
+            $params['region'] = $selectedRegion;
+        }
+
+        $sql .= ' ORDER BY v.vehicle_id DESC';
+
+        $vehiclesStmt = $pdo->prepare($sql);
+        $vehiclesStmt->execute($params);
+        $availableVehicles = $vehiclesStmt->fetchAll();
+    } catch (Throwable $e) {
+        error_log("Database error in browse.php: " . $e->getMessage());
+        $filterError = true;
+        $availableVehicles = [];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -83,56 +161,61 @@ $availableVehicles = $vehiclesStmt->fetchAll();
         </section>
 
         <section class="mb-12 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-            <form class="grid grid-cols-1 md:grid-cols-5 gap-6 items-end" method="POST">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken('public-browse'), ENT_QUOTES, 'UTF-8'); ?>">
+            <form class="grid grid-cols-1 md:grid-cols-5 gap-6 items-end" method="GET" action="browse.php">
+                
                 <div>
                     <label class="text-xs font-black uppercase text-gray-400 mb-2 block">Vehicle Type</label>
-                    <select name="type" class="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:border-brand">
-                        <option>Any Type</option>
-                        <option>SUV</option>
-                        <option>Sedan</option>
-                        <option>Luxury</option>
-                        <option>Truck</option>
+                    <select name="vehicle_type" class="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:border-brand">
+                        <option value="Any" <?= $selectedType === 'Any' ? 'selected' : ''; ?>>Any Type</option>
+                        <option value="SUV" <?= $selectedType === 'SUV' ? 'selected' : ''; ?>>SUV</option>
+                        <option value="Sedan" <?= $selectedType === 'Sedan' ? 'selected' : ''; ?>>Sedan</option>
+                        <option value="Luxury" <?= $selectedType === 'Luxury' ? 'selected' : ''; ?>>Luxury</option>
+                        <option value="Truck" <?= $selectedType === 'Truck' ? 'selected' : ''; ?>>Truck</option>
                     </select>
                 </div>
+                
                 <div>
                     <label class="text-xs font-black uppercase text-gray-400 mb-2 block">Price Range (GHS)</label>
                     <select name="price" class="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:border-brand">
-                        <option>Any Price</option>
-                        <option>Below 1,000</option>
-                        <option>1,000 - 2,500</option>
-                        <option>Above 2,500</option>
+                        <option value="Any" <?= $selectedPrice === 'Any' ? 'selected' : ''; ?>>Any Price</option>
+                        <option value="Below 1000" <?= $selectedPrice === 'Below 1000' ? 'selected' : ''; ?>>Below 1,000</option>
+                        <option value="1000-2500" <?= $selectedPrice === '1000-2500' ? 'selected' : ''; ?>>1,000 - 2,500</option>
+                        <option value="Above 2500" <?= $selectedPrice === 'Above 2500' ? 'selected' : ''; ?>>Above 2,500</option>
                     </select>
                 </div>
+                
                 <div>
                     <label class="text-xs font-black uppercase text-gray-400 mb-2 block">Transmission</label>
                     <select name="gear" class="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:border-brand">
-                        <option>Automatic</option>
-                        <option>Manual</option>
+                        <option value="Any" <?= $selectedGear === 'Any' ? 'selected' : ''; ?>>Any Transmission</option>
+                        <option value="Automatic" <?= $selectedGear === 'Automatic' ? 'selected' : ''; ?>>Automatic</option>
+                        <option value="Manual" <?= $selectedGear === 'Manual' ? 'selected' : ''; ?>>Manual</option>
                     </select>
                 </div>
+                
                 <div>
                     <label class="text-xs font-black uppercase text-gray-400 mb-2 block">Region / Location</label>
                     <select name="region" class="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:border-brand">
-                        <option selected>All Regions</option>
-                        <option>Greater Accra</option>
-                        <option>Ashanti</option>
-                        <option>Central</option>
-                        <option>Western</option>
-                        <option>Eastern</option>
-                        <option>Northern</option>
-                        <option>Volta</option>
-                        <option>Ahafo</option>
-                        <option>Bono</option>
-                        <option>Bono East</option>
-                        <option>North East</option>
-                        <option>Oti</option>
-                        <option>Savannah</option>
-                        <option>Upper East</option>
-                        <option>Upper West</option>
-                        <option>Western North</option>
+                        <option value="Any" <?= $selectedRegion === 'Any' ? 'selected' : ''; ?>>All Regions</option>
+                        <option value="Greater Accra" <?= $selectedRegion === 'Greater Accra' ? 'selected' : ''; ?>>Greater Accra</option>
+                        <option value="Ashanti" <?= $selectedRegion === 'Ashanti' ? 'selected' : ''; ?>>Ashanti</option>
+                        <option value="Central" <?= $selectedRegion === 'Central' ? 'selected' : ''; ?>>Central</option>
+                        <option value="Western" <?= $selectedRegion === 'Western' ? 'selected' : ''; ?>>Western</option>
+                        <option value="Eastern" <?= $selectedRegion === 'Eastern' ? 'selected' : ''; ?>>Eastern</option>
+                        <option value="Northern" <?= $selectedRegion === 'Northern' ? 'selected' : ''; ?>>Northern</option>
+                        <option value="Volta" <?= $selectedRegion === 'Volta' ? 'selected' : ''; ?>>Volta</option>
+                        <option value="Ahafo" <?= $selectedRegion === 'Ahafo' ? 'selected' : ''; ?>>Ahafo</option>
+                        <option value="Bono" <?= $selectedRegion === 'Bono' ? 'selected' : ''; ?>>Bono</option>
+                        <option value="Bono East" <?= $selectedRegion === 'Bono East' ? 'selected' : ''; ?>>Bono East</option>
+                        <option value="North East" <?= $selectedRegion === 'North East' ? 'selected' : ''; ?>>North East</option>
+                        <option value="Oti" <?= $selectedRegion === 'Oti' ? 'selected' : ''; ?>>Oti</option>
+                        <option value="Savannah" <?= $selectedRegion === 'Savannah' ? 'selected' : ''; ?>>Savannah</option>
+                        <option value="Upper East" <?= $selectedRegion === 'Upper East' ? 'selected' : ''; ?>>Upper East</option>
+                        <option value="Upper West" <?= $selectedRegion === 'Upper West' ? 'selected' : ''; ?>>Upper West</option>
+                        <option value="Western North" <?= $selectedRegion === 'Western North' ? 'selected' : ''; ?>>Western North</option>
                     </select>
                 </div>
+                
                 <button type="submit" class="w-full p-3 bg-brand text-white font-bold rounded-lg hover:bg-gray-800 shadow-md transition">Apply Filters</button>
             </form>
         </section>
@@ -140,11 +223,12 @@ $availableVehicles = $vehiclesStmt->fetchAll();
         <section id="Featured-v">
             <div class="flex items-center justify-between mb-8 border-b border-gray-200">
                 <h2 class="text-3xl font-black pb-4 border-b-4 border-brand">Available Fleet</h2>
-                <div class="hidden md:flex gap-6 text-sm font-bold text-gray-500 mb-4">
-                    <button class="tab-active pb-4">All</button>
-                    <button class="hover:text-brand transition pb-4">SUVs</button>
-                    <button class="hover:text-brand transition pb-4">Luxury</button>
-                    <button class="hover:text-brand transition pb-4">Trucks</button>
+                <div class="hidden md:flex gap-6 text-sm font-bold text-gray-500 mb-4 vehicle-type-tabs">
+                    <button class="tab-active pb-4" data-filter="all">All</button>
+                    <button class="hover:text-brand transition pb-4" data-filter="suv">SUVs</button>
+                    <button class="hover:text-brand transition pb-4" data-filter="luxury">Luxury</button>
+                    <button class="hover:text-brand transition pb-4" data-filter="truck">Trucks</button>
+                    <button class="hover:text-brand transition pb-4" data-filter="sedan">Sedans</button>
                 </div>
             </div>
 
@@ -172,12 +256,12 @@ $availableVehicles = $vehiclesStmt->fetchAll();
                         $vehicleLabel = strtolower(trim(($vehicle['make'] ?? '') . ' ' . ($vehicle['model'] ?? '')));
                         ?>
                         <div
-                            class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 group border border-gray-100"
-                            data-vehicle-card="true"
+                            class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 group border border-gray-100 vehicle-card-item"
+                            data-vehicle-type="<?= htmlspecialchars(strtolower((string) ($vehicle['vehicle_type'] ?? '')), ENT_QUOTES, 'UTF-8'); ?>"
                             data-make-model="<?= htmlspecialchars($vehicleLabel, ENT_QUOTES, 'UTF-8'); ?>"
                             data-rate="<?= htmlspecialchars((string) ($vehicle['base_rate'] ?? '0'), ENT_QUOTES, 'UTF-8'); ?>"
                             data-transmission="<?= htmlspecialchars(strtolower((string) ($vehicle['transmission'] ?? '')), ENT_QUOTES, 'UTF-8'); ?>"
-                            data-region="Greater Accra"
+                            data-region="<?= htmlspecialchars((string) ($vehicle['region'] ?? 'All Regions'), ENT_QUOTES, 'UTF-8'); ?>"
                         >
                             <div class="h-60 relative overflow-hidden">
                                 <img src="<?= htmlspecialchars($vehiclePhoto, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($vehicle['make'] . ' ' . $vehicle['model']); ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
@@ -215,12 +299,6 @@ $availableVehicles = $vehiclesStmt->fetchAll();
             <h2 class="text-2xl font-black mb-4">We could not find any vehicles matching your filter.</h2>
             <p class="text-sm text-gray-500 mb-8">Try widening your date range, selecting a different region, or checking back later for more verified listings.</p>
             <a href="browse.php" class="inline-flex px-8 py-4 bg-[#1b4b4b] text-white rounded-3xl uppercase tracking-widest text-xs font-black hover:bg-gray-800 transition">Clear Filters</a>
-        </div>
-        <div id="vehicleUnavailableState" class="hidden mt-12 rounded-[2rem] border border-yellow-100 bg-yellow-50 p-12 text-center shadow-sm">
-            <p class="text-[10px] font-black uppercase tracking-widest text-yellow-700 mb-4">Availability Update</p>
-            <h2 class="text-2xl font-black mb-4 text-yellow-800">Selected dates are unavailable for this vehicle.</h2>
-            <p class="text-sm text-yellow-700 mb-8">Choose alternative dates or select another vehicle to continue.</p>
-            <a href="details.php?id=3" class="inline-flex px-8 py-4 bg-[#1b4b4b] text-white rounded-3xl uppercase tracking-widest text-xs font-black hover:bg-gray-800 transition">View Similar Options</a>
         </div>
 
         <section id="quick-book" class="mt-24 bg-brand rounded-3xl p-8 md:p-12 text-white">
@@ -317,6 +395,35 @@ $availableVehicles = $vehiclesStmt->fetchAll();
 
     </main>
 
+    <script>
+        (function() {
+            const tabs = document.querySelectorAll('.vehicle-type-tabs button');
+            const cards = document.querySelectorAll('.vehicle-card-item');
+
+            tabs.forEach(function(tab) {
+                tab.addEventListener('click', function() {
+                    const filterType = this.getAttribute('data-filter');
+
+                    tabs.forEach(function(t) {
+                        t.classList.remove('tab-active');
+                    });
+                    this.classList.add('tab-active');
+
+                    cards.forEach(function(card) {
+                        const vehicleType = card.getAttribute('data-vehicle-type');
+                        
+                        if (filterType === 'all') {
+                            card.style.display = 'block';
+                        } else if (vehicleType === filterType) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
     <script src="../assets/js/site-ui.js"></script>
 
     <footer class="bg-white border-t border-gray-100">
@@ -376,5 +483,3 @@ $availableVehicles = $vehiclesStmt->fetchAll();
     <script src="./js/cust-ui.js"></script>
 </body>
 </html>
-
-

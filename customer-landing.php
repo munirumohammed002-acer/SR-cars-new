@@ -5,7 +5,6 @@ enforceMaintenanceMode($pdo);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verifyCsrfToken($_POST['csrf_token'] ?? null, 'public-landing')) {
-        // Invalid CSRF token for public landing forms - ignore submission
     }
 }
 ?>
@@ -17,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Smart Rental | Trust-Based Vehicle Rental Platform</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Smooth scrolling for anchor links */
+        
         html { scroll-behavior: smooth; }
         .hero-gradient { background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1) 100%); }
     </style>

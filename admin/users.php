@@ -14,6 +14,7 @@ if (session_status() === PHP_SESSION_NONE) {
 if (isset($_GET['view_user'])) {
     $viewUserId = filter_input(INPUT_GET, 'view_user', FILTER_VALIDATE_INT);
     if (!$viewUserId) {
+        while (ob_get_level()) { ob_end_clean(); }
         header('Content-Type: application/json');
         echo json_encode(['success' => false, 'message' => 'Invalid user ID']);
         exit;
@@ -21,18 +22,20 @@ if (isset($_GET['view_user'])) {
 
     try {
         $userDetailStmt = $pdo->prepare(
-            'SELECT u.user_id, u.email, u.phone_number, u.user_role, u.account_status, u.registration_date, u.last_login_at,
+            'SELECT u.user_id, u.email, u.phone_number, u.user_role, u.account_status, u.registration_date, u.email_verified_at,
                     p.full_name, p.business_settings, p.profile_photo_url,
                     COALESCE(iv.verification_status, "Pending") AS verification_status, iv.id_type, iv.id_document_url, iv.biometric_match_status, iv.age_validated
              FROM Users u
              LEFT JOIN User_Profiles p ON p.user_id = u.user_id
              LEFT JOIN Identity_Verifications iv ON iv.user_id = u.user_id
-             WHERE u.user_id = :user_id'
+             WHERE u.user_id = :user_id
+             LIMIT 1'
         );
         $userDetailStmt->execute(['user_id' => $viewUserId]);
         $userDetail = $userDetailStmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$userDetail) {
+            while (ob_get_level()) { ob_end_clean(); }
             header('Content-Type: application/json');
             echo json_encode(['success' => false, 'message' => 'User not found']);
             exit;
@@ -56,7 +59,7 @@ if (isset($_GET['view_user'])) {
                     <div><p class="text-xs text-slate-500 font-semibold uppercase">Role</p><p class="text-sm font-semibold text-slate-800 mt-1"><?= htmlspecialchars((string) $userDetail['user_role'], ENT_QUOTES, 'UTF-8'); ?></p></div>
                     <div><p class="text-xs text-slate-500 font-semibold uppercase">Account Status</p><p class="text-sm font-semibold text-slate-800 mt-1"><?= htmlspecialchars((string) $userDetail['account_status'], ENT_QUOTES, 'UTF-8'); ?></p></div>
                     <div><p class="text-xs text-slate-500 font-semibold uppercase">Registration Date</p><p class="text-sm font-semibold text-slate-800 mt-1"><?= htmlspecialchars((string) $userDetail['registration_date'], ENT_QUOTES, 'UTF-8'); ?></p></div>
-                    <div><p class="text-xs text-slate-500 font-semibold uppercase">Last Login</p><p class="text-sm font-semibold text-slate-800 mt-1"><?= htmlspecialchars((string) ($userDetail['last_login_at'] ?: 'Never'), ENT_QUOTES, 'UTF-8'); ?></p></div>
+                    <div><p class="text-xs text-slate-500 font-semibold uppercase">Email Verified</p><p class="text-sm font-semibold text-slate-800 mt-1"><?= !empty($userDetail['email_verified_at']) ? htmlspecialchars((string) $userDetail['email_verified_at'], ENT_QUOTES, 'UTF-8') : 'Not verified'; ?></p></div>
                 </div>
             </div>
 
@@ -71,20 +74,39 @@ if (isset($_GET['view_user'])) {
             </div>
 
             <?php if (!empty($businessSettings)): ?>
-                <div class="rounded-2xl border border-slate-200 bg-white p-6">
+                <div class="md:col-span-2 rounded-2xl border border-slate-200 bg-white p-6">
                     <p class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">Business Settings</p>
-                    <pre class="text-xs text-slate-600 bg-slate-50 p-4 rounded-xl overflow-auto"><?= htmlspecialchars(json_encode($businessSettings, JSON_PRETTY_PRINT), ENT_QUOTES, 'UTF-8'); ?></pre>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <?php foreach ($businessSettings as $key => $value): ?>
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                                <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400"><?= htmlspecialchars(str_replace('_', ' ', ucwords((string) $key)), ENT_QUOTES, 'UTF-8'); ?></p>
+                                <p class="mt-2 text-sm font-semibold text-slate-800 break-words">
+                                    <?php
+                                        if (is_array($value)) {
+                                            echo htmlspecialchars(json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');
+                                        } else {
+                                            echo htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+                                        }
+                                    ?>
+                                </p>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             <?php endif; ?>
         </div>
         <?php
         $html = ob_get_clean();
 
+        // Safely clear any outer buffers (e.g. whitespace from included files) before emitting JSON
+        while (ob_get_level()) { ob_end_clean(); }
+
         header('Content-Type: application/json');
         echo json_encode(['success' => true, 'html' => $html]);
         exit;
 
     } catch (PDOException $e) {
+        while (ob_get_level()) { ob_end_clean(); }
         header('Content-Type: application/json');
         echo json_encode(['success' => false, 'message' => 'Database error']);
         exit;
@@ -104,9 +126,11 @@ $roleFilter = isset($_GET['role']) ? strtolower(trim((string) $_GET['role'])) : 
 $statusFilter = isset($_GET['status']) ? strtolower(trim((string) $_GET['status'])) : 'all';
 $roleFilter = in_array($roleFilter, ['customer', 'owner', 'all'], true) ? $roleFilter : 'all';
 $statusFilter = in_array($statusFilter, ['all', 'pending', 'verified', 'suspended'], true) ? $statusFilter : 'all';
+
+// Pagination variables initial setup
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $perPage = 10;
-$offset = ($page - 1) * $perPage;
+$offset = 0; // Handled dynamically below to prevent the empty page bug
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['admin_action'])) {
     $isAjax = (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
@@ -273,7 +297,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['admin_action'])) {
         $_SESSION['admin_notice_type'] = $adminNoticeType;
         header('Location: users.php');
         exit;
-    } elseif ($targetUserId && in_array($action, ['approve', 'verify', 'suspend', 'reject_owner'], true)) {
+    } elseif ($targetUserId && in_array($action, ['approve', 'verify', 'suspend', 'unsuspend', 'reject_owner'], true)) {
         try {
             $pdo->beginTransaction();
 
@@ -320,15 +344,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['admin_action'])) {
                 $adminNoticeType = 'error';
                 logAdminAction((int) ($_SESSION['admin_id'] ?? 0), 'owner_verification_rejected', 'Users', $targetUserId, 'Admin rejected owner verification for user ' . $targetUserId);
                 createAdminNotification('Owner verification rejected', 'Owner account #' . $targetUserId . ' was rejected by an administrator.', 'User Management');
-            } else {
+            } elseif ($action === 'unsuspend') {
                 $pdo->prepare('UPDATE users SET account_status = :status WHERE user_id = :user_id')->execute([
-                    'status' => 'Suspended',
+                    'status' => 'Active',
                     'user_id' => $targetUserId,
                 ]);
 
-                $suspendVerification = $pdo->prepare('UPDATE Identity_Verifications SET verification_status = :status WHERE user_id = :user_id');
-                $suspendVerification->execute([
-                    'status' => 'Rejected',
+                $adminNotice = 'User account reactivated successfully.';
+                $adminNoticeType = 'success';
+                logAdminAction((int) ($_SESSION['admin_id'] ?? 0), 'user_unsuspended', 'Users', $targetUserId, 'Admin reactivated user account ' . $targetUserId);
+                createAdminNotification('User account reactivated', 'User account #' . $targetUserId . ' was reactivated by an administrator.', 'User Management');
+            } else {
+                $pdo->prepare('UPDATE users SET account_status = :status WHERE user_id = :user_id')->execute([
+                    'status' => 'Suspended',
                     'user_id' => $targetUserId,
                 ]);
 
@@ -416,6 +444,7 @@ try {
 
     $whereSql = ' WHERE ' . implode(' AND ', $whereClauses);
 
+    // FIX: Calculate total pages and clamp $page BEFORE calculating the offset
     $countStmt = $pdo->prepare(
         'SELECT COUNT(*)
          FROM Users u
@@ -424,6 +453,10 @@ try {
     );
     $countStmt->execute($params);
     $totalUsers = (int) $countStmt->fetchColumn();
+
+    $totalPages = max(1, (int) ceil($totalUsers / $perPage));
+    $page = min($page, $totalPages);
+    $offset = ($page - 1) * $perPage;
 
     $userStmt = $pdo->prepare(
         "SELECT u.user_id, u.email, u.user_role, u.account_status, u.registration_date, p.full_name, p.profile_photo_url, COALESCE(iv.verification_status, 'Pending') AS verification_status
@@ -466,9 +499,6 @@ try {
         $kycStmt->execute(['user_id' => $selectedOwnerId, 'ownerRole' => 'Owner']);
         $selectedOwnerForReview = $kycStmt->fetch();
     }
-
-    $totalPages = max(1, (int) ceil($totalUsers / $perPage));
-    $page = min($page, $totalPages);
 } catch (PDOException $e) {
     // Ensure any open transaction is rolled back
     try {
@@ -718,7 +748,9 @@ if ($statusFilter !== 'all') {
                                         $statusLabel = (string) ($user['account_status'] ?? 'Pending');
                                         $verificationStatus = (string) ($user['verification_status'] ?? 'Pending');
                                         $statusBadgeClass = $statusLabel === 'Suspended' ? 'bg-red-50 text-red-600' : ($statusLabel === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600');
-                                        $canApprove = $verificationStatus === 'Pending' && $statusLabel !== 'Suspended';
+                                        $canApprove = true;
+                                        $canSuspend = true;
+                                        $showUnSuspend = $statusLabel === 'Suspended';
                                         ?>
                                         <tr class="hover:bg-slate-50/70 transition">
                                             <td class="px-8 py-6">
@@ -764,14 +796,14 @@ if ($statusFilter !== 'all') {
                                                             </button>
                                                         </form>
                                                     <?php endif; ?>
-                                                    <?php if ($statusLabel !== 'Suspended'): ?>
+                                                    <?php if ($canSuspend): ?>
                                                         <form method="post" class="inline-flex">
                                                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken('admin-users'), ENT_QUOTES, 'UTF-8'); ?>">
                                                             <input type="hidden" name="user_id" value="<?= (int) $user['user_id']; ?>">
-                                                            <input type="hidden" name="admin_action" value="suspend">
+                                                            <input type="hidden" name="admin_action" value="<?= $showUnSuspend ? 'unsuspend' : 'suspend'; ?>">
                                                             <button type="submit" class="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700 transition hover:bg-red-100">
                                                                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                                                Suspend
+                                                                <?= $showUnSuspend ? 'Unsuspend' : 'Suspend'; ?>
                                                             </button>
                                                         </form>
                                                     <?php endif; ?>
@@ -806,6 +838,7 @@ if ($statusFilter !== 'all') {
             <footer class="bg-white border-t border-slate-200/80 h-16 flex items-center justify-center px-8 text-center">
                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Smart Rental Core Trust Architecture v4.2.0 • Restricted Institutional Access</p>
             </footer>
+        </div> <!-- FIX: Missing closing tag added here for the flex-grow container -->
     </div>
 
     <!-- Add User Modal -->
@@ -873,19 +906,30 @@ if ($statusFilter !== 'all') {
         const modal = document.getElementById('viewUserModal');
         const content = document.getElementById('viewUserContent');
         
-        fetch('users.php?view_user=' + userId)
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    content.innerHTML = data.html;
-                    modal.classList.remove('hidden');
-                } else {
-                    alert('Failed to load user details');
+        fetch('users.php?view_user=' + encodeURIComponent(userId))
+            .then(async response => {
+                const text = await response.text();
+                let data;
+
+                try {
+                    data = text ? JSON.parse(text) : {};
+                } catch (error) {
+                    throw new Error('Invalid JSON response from server: ' + text.slice(0, 200));
                 }
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || 'Failed to load user details');
+                }
+
+                return data;
+            })
+            .then(data => {
+                content.innerHTML = data.html;
+                modal.classList.remove('hidden');
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Failed to load user details');
+                alert(error.message || 'Failed to load user details');
             });
     }
 
